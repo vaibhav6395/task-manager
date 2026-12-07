@@ -27,7 +27,7 @@ public class Task {
     private String heading;
     @NotBlank
     @Column(length = 500,nullable = false)
-    private String Body;
+    private String body;
     @Column(nullable = false)
     private boolean completed=false;
     @CreationTimestamp

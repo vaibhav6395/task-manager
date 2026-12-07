@@ -27,7 +27,7 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public Task getTaskById(Long id) {
-        Task task=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException());
+        Task task=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Task not found with id"+id));
         return task;
     }
 
@@ -46,7 +46,7 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public Task updateTask(@Valid Task task,Long id) {
-        Task findtask=taskRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        Task findtask=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Task not found with id"+id));
       findtask.setBody(task.getBody());
       findtask.setCompleted(false);
       findtask.setHeading(task.getHeading());
@@ -55,14 +55,14 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public Boolean deleteTaskById(Long id) {
-        Task findtask=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException());
+        Task findtask=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Task not found with id"+id));
 taskRepository.delete(findtask);
         return true;
     }
 
     @Override
     public Boolean marksAsDoneById(Long id) {
-        Task findtask=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException());
+        Task findtask=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Task not found with id"+id));
 findtask.setCompleted(true);
 taskRepository.save(findtask);
         return true;
@@ -70,7 +70,7 @@ taskRepository.save(findtask);
 
     @Override
     public Boolean markAsUndoneById(Long id) {
-        Task findtask=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException());
+        Task findtask=taskRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Task not found with id"+id));
         findtask.setCompleted(false);
         taskRepository.save(findtask);
         return true;

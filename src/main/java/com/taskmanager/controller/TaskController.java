@@ -3,6 +3,7 @@ package com.taskmanager.controller;
 import com.taskmanager.Modal.Task;
 import com.taskmanager.Service.TaskService;
 import com.taskmanager.utils.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,7 +24,7 @@ public class TaskController {
     private final TaskService taskService;
 
     @PostMapping("/create")
-    public ResponseEntity<ApiResponse<Task>> createTask(@RequestBody Task task){
+    public ResponseEntity<ApiResponse<Task>> createTask(@Valid @RequestBody Task task){
 taskService.createTask(task);
 return ResponseEntity.status(HttpStatus.CREATED).body( new ApiResponse<>(HttpStatus.CREATED,"Task created Sucessfully",task));
     }
@@ -37,8 +38,33 @@ public ResponseEntity<ApiResponse<Task>> getTaskById(@PathVariable Long id){
 
 @GetMapping("/tasks")
     public ResponseEntity<ApiResponse<Page<Task>>> getAllTasks(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue ="10") int size, @RequestParam(defaultValue = "id") String SortBY){
-    Pageable pageable= PageRequest.of(page,size, Sort.by(SortBY));
-Page<Task> tasks=taskService.getAllTasks(pageable);
+    if (page < 0) {
+        throw new IllegalArgumentException("Page number cannot be negative");
+    }
+
+    if (size <= 0 || size > 100) {
+        throw new IllegalArgumentException(
+                "Page size must be between 1 and 100"
+        );
+    }
+
+    List<String> allowedFields = List.of(
+            "id", "heading", "completed", "createdAt"
+    );
+
+    if (!allowedFields.contains(SortBY)) {
+        throw new IllegalArgumentException(
+                "Invalid sorting field: " + SortBY
+        );
+    }
+    Pageable pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(SortBY).ascending()
+    );
+    Sort.Direction.valueOf(direction.toUpperCase())
+
+    Page<Task> tasks=taskService.getAllTasks(pageable);
 return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(HttpStatus.OK,"Fetched Sucessfully",tasks));
 }
 
@@ -50,7 +76,7 @@ return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(HttpStatus.OK
     }
 
     @PostMapping("/task/update/{id}")
-    public  ResponseEntity<ApiResponse<Task>> updateTask(@PathVariable Long id,@RequestBody Task task){
+    public  ResponseEntity<ApiResponse<Task>> updateTask(@PathVariable Long id,@Valid @RequestBody Task task){
        Task updatedtask= taskService.updateTask(task,id);
         return ResponseEntity.status(HttpStatus.OK).body( new ApiResponse<>(HttpStatus.OK,"Task updated Sucessfully",updatedtask));
     }
