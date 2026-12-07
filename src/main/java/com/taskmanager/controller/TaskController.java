@@ -62,7 +62,6 @@ public ResponseEntity<ApiResponse<Task>> getTaskById(@PathVariable Long id){
             size,
             Sort.by(SortBY).ascending()
     );
-    Sort.Direction.valueOf(direction.toUpperCase())
 
     Page<Task> tasks=taskService.getAllTasks(pageable);
 return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(HttpStatus.OK,"Fetched Sucessfully",tasks));
